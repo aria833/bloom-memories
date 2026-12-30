@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f7f2" />
     <meta
@@ -39,43 +41,26 @@
     <link
       rel="icon"
       type="image/png"
-      href="./public/images/bloom-memories-mark.svg"
+      href="/images/bloom-memories-mark.svg"
     />
     <title>Bloom Memories｜UNOFFICIAL CONCEPT PROJECT</title>
 
-    <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-SZD9X7XMWG"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-SZD9X7XMWG");
-    </script>
   </head>
   <body>
     <div id="app" class="app-shell">
-      <div class="concept-banner">
+      <div class="concept-banner" role="region" aria-label="Project status">
         UNOFFICIAL CONCEPT PROJECT · PORTFOLIO PURPOSES ONLY
       </div>
       <header class="site-header" id="siteHeader">
         <a
           class="brand"
-          href="#home"
+          href="#/"
           data-route="home"
-          aria-label="Bloom Memories home"
-          data-i18n="Bloom Memories home"
-          data-i18n-attr="aria-label"
         >
           <img
             class="brand-logo-image"
             src="/images/bloom-memories-mark.svg"
-            alt=""
+            alt="Bloom Memories"
             width="40"
             height="40"
           />
@@ -173,22 +158,20 @@
           <button
             class="icon-button"
             data-route="account"
-            aria-label="帳戶"
-            data-i18n="帳戶"
+            aria-label="展示工作區"
+            data-i18n="展示工作區"
             data-i18n-attr="aria-label"
           >
             <i class="bi bi-person-circle"></i
-            ><span class="account-label" data-i18n="帳戶">帳戶</span>
+            ><span class="account-label" data-i18n="展示工作區">展示工作區</span>
           </button>
           <button
             class="icon-button cart-button"
             data-route="cart"
-            aria-label="購物車"
-            data-i18n="購物車"
-            data-i18n-attr="aria-label"
           >
-            <i class="bi bi-bag"></i
-            ><span class="cart-count" id="cartCount">0</span>
+            <span class="visually-hidden" data-i18n="購物車">購物車</span>
+            <i class="bi bi-bag" aria-hidden="true"></i>
+            <span class="cart-count" id="cartCount">0</span>
           </button>
           <button
             class="mobile-menu-button"
@@ -235,6 +218,7 @@
           把旅途中的小小發現，收藏成可以翻閱的回憶。
         </p>
         <div class="footer-links">
+          <button data-end-demo id="clearDemo">清除此分頁資料</button>
           <button data-route="about" data-i18n="關於服務">關於服務</button
           ><button data-route="faq" data-i18n="常見QA">常見QA</button
           ><button data-route="contact" data-i18n="聯絡我們">聯絡我們</button
@@ -255,8 +239,6 @@
         aria-atomic="true"
       ></div>
     </div>
-    <!--axios JS-->
-    <script src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"></script>
     <script type="module" src="/src/js/main.js"></script>
   </body>
 </html>

@@ -47,6 +47,7 @@ document.addEventListener("click", (event) => {
         return;
       }
       draft = {
+        guest: !state.demoActive,
         id: `draft-${Date.now()}`,
         title,
         postcardIds: [],
@@ -146,30 +147,7 @@ document.addEventListener("click", (event) => {
     return goToCheckout("album");
   }
   if (event.target.closest("#reorderSubmitted")) {
-    const order = state.order;
-    if (order?.postcardIds?.length) {
-      state.drafts = state.drafts.filter((d) => d.status !== "submitted");
-      const draft = {
-        id: `draft-${Date.now()}`,
-        title: `${order.title}（再次印製）`,
-        postcardIds: [...order.postcardIds],
-        coverTitle: order.coverTitle || order.title,
-        coverSubtitle: order.coverSubtitle || "",
-        coverStyle: order.coverStyle || "white",
-        coverImage: order.coverImage || "",
-        lastStep: 6,
-        updatedAt: new Date().toISOString(),
-      };
-      state.drafts.unshift(draft);
-      state.currentDraftId = draft.id;
-      state.selectedIds = [...draft.postcardIds];
-      state.coverTitle = draft.coverTitle;
-      state.coverStyle = draft.coverStyle;
-      state.coverImage = draft.coverImage || "";
-      state.step = 6;
-      state.route = "studio";
-      render();
-    } else toast("這筆訂單沒有相冊資料可供再次下單。");
+    reorderAlbum(state.order);
     return;
   }
   if (
@@ -178,31 +156,6 @@ document.addEventListener("click", (event) => {
     event.target.closest("#placeOrderBottom")
   ) {
     placeOrder();
-    return;
-  }
-  if (event.target.closest("#switchAuth")) {
-    state.authMode = state.authMode === "signup" ? "login" : "signup";
-    render();
-    return;
-  }
-  if (event.target.closest("#forgotPassword")) {
-    toast("這是概念原型，尚未實作密碼重設。");
-    return;
-  }
-  if (event.target.closest("#signOut")) {
-    state.loggedIn = false;
-    state.route = "home";
-    saveLocal();
-    render();
-    toast("已登出原型帳戶。");
-    return;
-  }
-  if (event.target.closest("#saveProfile")) {
-    state.user.name =
-      document.querySelector("#profileName").value.trim() || state.user.name;
-    saveLocal();
-    toast("個人資料已儲存。");
-    render();
     return;
   }
   if (event.target.closest("#clearFilters")) {

@@ -1,95 +1,17 @@
 function renderCheckoutShippingForm(country) {
   return `
           <section class="surface checkout-panel">
-            <h2>收件資訊</h2>
-
+            <h2>${words("模擬配送","Demo delivery","配送デモ")}</h2>
+            <p>${words("僅試算運費，不收集姓名或地址，也不會寄出商品。","Estimate shipping without a name or address. No order will ship.","送料の試算のみです。氏名や住所の入力は不要で、発送もありません。")}</p>
             <form id="checkoutForm">
-              <div class="form-grid">
-                <div class="form-field">
-                  <label class="field-label" for="checkoutName">
-                    收件人姓名(必填)
-                  </label>
-                  <input
-                    class="form-control"
-                    id="checkoutName"
-                    required
-                    value="${escapeHTML(state.user.name)}"
-                  >
-                </div>
-
-                <div class="form-field">
-                  <label class="field-label" for="checkoutEmail">
-                    電子郵件(必填)
-                  </label>
-                  <input
-                    class="form-control"
-                    id="checkoutEmail"
-                    type="email"
-                    required
-                    value="${escapeHTML(state.user.email)}"
-                  >
-                </div>
-
-                <div class="form-field full">
-                  <label class="field-label" for="checkoutAddress">
-                    地址(必填)
-                  </label>
-                  <input
-                    class="form-control"
-                    id="checkoutAddress"
-                    required
-                    placeholder="街道、門牌、樓層"
-                  >
-                </div>
-
-                <div class="form-field">
-                  <label class="field-label" for="checkoutPhone">
-                    聯絡電話(必填)
-                  </label>
-                  <input
-                    class="form-control"
-                    id="checkoutPhone"
-                    type="tel"
-                    autocomplete="tel"
-                    placeholder="國碼＋電話"
-                  >
-                </div>
-
-                <div class="form-field">
-                  <label class="field-label" for="checkoutCountry">
-                    配送目的地(必填)
-                  </label>
-
-                  <select class="form-select" id="checkoutCountry">
-                    <option
-                      ${country === "日本" ? "selected" : ""}
-                    >日本</option>
-
-                    <option
-                      ${country === "台灣" ? "selected" : ""}
-                    >台灣</option>
-
-                    <option
-                      ${country === "其他地區" ? "selected" : ""}
-                    >其他地區</option>
-                  </select>
-                </div>
-
-                <div class="form-field">
-                  <label class="field-label" for="checkoutPostal">
-                    郵遞區號(必填)
-                  </label>
-                  <input
-                    class="form-control"
-                    id="checkoutPostal"
-                    required
-                  >
-                </div>
-              </div>
+              <label class="field-label" for="checkoutCountry">${words("配送地區","Destination","配送先")}</label>
+              <select class="form-select" id="checkoutCountry">
+                ${["日本","台灣","其他地區"].map(key => `<option value="${key}" ${country === key ? "selected" : ""}>${t(key)}</option>`).join("")}
+              </select>
             </form>
-          </section>
-  `;
+          </section>`;
 }
+
 function renderCheckoutPaymentSection() {
   return `
           <section class="surface checkout-panel">

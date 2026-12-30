@@ -1,5 +1,5 @@
 function renderCheckout() {
-  if (!state.loggedIn) return renderAuth();
+  if (!state.demoActive) return renderAuth();
 
   const album = state.checkoutKind === "album";
 

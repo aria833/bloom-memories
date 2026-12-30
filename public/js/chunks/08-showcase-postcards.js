@@ -56,7 +56,8 @@ function showcasePostcardHTML(card, index) {
   const title = getShowcasePostcardText(card, "place") || "旅行中的小地方";
 
   // 依照目前語系取得明信片文字
-  const copy = (
+  const submitted = state.activeShowcase === "submitted";
+  const copy = submitted ? getMemoryText(card) : (
     getShowcasePostcardText(card, "note") ||
     getShowcasePostcardText(card, "text") ||
     ""
@@ -79,7 +80,6 @@ function showcasePostcardHTML(card, index) {
         src="${imageSrc}"
         alt="${escapeHTML(title)}"
         loading="eager"
-        onerror="this.dataset.failed='true'; console.error('明信片圖片載入失敗：', this.src);"
       >
     `
     : `
@@ -90,10 +90,11 @@ function showcasePostcardHTML(card, index) {
     <div class="showcase-postcard showcase-postcard-fullbleed">
       ${imageHTML}
 
+      ${submitted ? decorationHTML(card, { interactive: false }) : `
       <span
         class="showcase-sticker"
         aria-hidden="true"
-      >${sticker}</span>
+      >${sticker}</span>`}
 
       <div class="showcase-caption">
         <strong>${escapeHTML(title)}</strong>

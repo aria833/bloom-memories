@@ -37,7 +37,6 @@ function renderShop() {
                           alt="${escapeHTML(getProductText(product, "name"))}"
                           class="shop-product-image"
                           loading="lazy"
-                          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                         >
                         <i
                           class="bi ${product.icon || "bi-image"} shop-product-fallback"

@@ -71,30 +71,7 @@ document.addEventListener("click", (event) => {
     const order = (state.orders || []).find(
       (item) => item.id === reorderButton.dataset.reorderId,
     );
-    if (order?.postcardIds?.length) {
-      state.order = order;
-      state.drafts = state.drafts.filter((d) => d.status !== "submitted");
-      const draft = {
-        id: `draft-${Date.now()}`,
-        title: `${order.title}（再次印製）`,
-        postcardIds: [...order.postcardIds],
-        coverTitle: order.coverTitle || order.title,
-        coverSubtitle: order.coverSubtitle || "",
-        coverStyle: order.coverStyle || "white",
-        coverImage: order.coverImage || "",
-        lastStep: 6,
-        updatedAt: new Date().toISOString(),
-      };
-      state.drafts.unshift(draft);
-      state.currentDraftId = draft.id;
-      state.selectedIds = [...draft.postcardIds];
-      state.coverTitle = draft.coverTitle;
-      state.coverStyle = draft.coverStyle;
-      state.coverImage = draft.coverImage || "";
-      state.step = 6;
-      state.route = "studio";
-      render();
-    }
+    reorderAlbum(order);
     return;
   }
   const wishlist = event.target.closest("[data-wishlist]");
@@ -135,30 +112,6 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
-  const editAddress = event.target.closest("[data-edit-address]");
-  if (editAddress) {
-    state.editingAddressId = editAddress.dataset.editAddress;
-    state.accountTab = "addresses";
-    render();
-    return;
-  }
-  const deleteAddress = event.target.closest("[data-delete-address]");
-  if (deleteAddress) {
-    state.addresses = state.addresses.filter(
-      (address) => address.id !== deleteAddress.dataset.deleteAddress,
-    );
-    if (state.editingAddressId === deleteAddress.dataset.deleteAddress)
-      state.editingAddressId = null;
-    saveLocal();
-    toast("地址已刪除。");
-    render();
-    return;
-  }
-  if (event.target.closest("#cancelAddressEdit")) {
-    state.editingAddressId = null;
-    render();
-    return;
-  }
   const accountTab = event.target.closest("[data-account-tab]");
   if (accountTab) {
     state.accountTab = accountTab.dataset.accountTab;
@@ -167,18 +120,10 @@ document.addEventListener("click", (event) => {
   }
   const resume = event.target.closest("[data-resume-draft]");
   if (resume) {
-    state.isCreatingDraft = false;
-    state.currentDraftId = resume.dataset.resumeDraft;
-    state.selectedIds = [...(currentDraft()?.postcardIds || [])];
-    state.coverTitle =
-      currentDraft()?.coverTitle || currentDraft()?.title || state.coverTitle;
-    state.coverSubtitle = currentDraft()?.coverSubtitle || state.coverSubtitle;
-    state.authorName = currentDraft()?.authorName || "";
-    state.completedDate = currentDraft()?.completedDate || state.completedDate;
-    state.printDate = currentDraft()?.printDate || "";
-    state.coverStyle = currentDraft()?.coverStyle || state.coverStyle;
-    state.coverImage = currentDraft()?.coverImage || "";
-    state.step = currentDraft()?.lastStep || 2;
+    const draft = state.drafts.find((item) => item.id === resume.dataset.resumeDraft);
+    if (!draft) return;
+    restoreDraft(draft);
+    saveLocal();
     state.route = "studio";
     render();
     return;
@@ -188,8 +133,15 @@ document.addEventListener("click", (event) => {
     state.drafts = state.drafts.filter(
       (draft) => draft.id !== deleteDraft.dataset.deleteDraft,
     );
-    if (state.currentDraftId === deleteDraft.dataset.deleteDraft)
-      state.currentDraftId = state.drafts[0]?.id || null;
+    if (state.currentDraftId === deleteDraft.dataset.deleteDraft) {
+      const next = state.drafts.find((draft) => draft.status !== "submitted");
+      if (next) restoreDraft(next);
+      else {
+        state.currentDraftId = null;
+        state.selectedIds = [];
+        state.coverImage = "";
+      }
+    }
     saveLocal();
     toast("草稿已從此原型中刪除。");
     render();

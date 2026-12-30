@@ -5,22 +5,14 @@
  * global string replacement.
  */
 import zhHant from "./locales/zh-Hant.js";
-import en from "./locales/en.js";
-import ja from "./locales/ja.js";
-
-const dictionaries = { "zh-Hant": zhHant, en, ja };
-const phraseKeys = [
-  ...new Set(
-    Object.values(dictionaries).flatMap((locale) =>
-      Object.keys(locale.phrases || {}),
-    ),
-  ),
-]
-  .filter((key) => key.length > 1)
-  .sort((a, b) => b.length - a.length);
-const phrasePattern = phraseKeys.length
-  ? new RegExp(phraseKeys.map(escapeRegExp).join("|"), "g")
-  : null;
+const dictionaries = { "zh-Hant": zhHant };
+const loaders = {
+  en: () => import("./locales/en.js"),
+  ja: () => import("./locales/ja.js"),
+};
+let phrasePattern;
+let phraseKeySet;
+let localeRequest = 0;
 let activeLocale = "zh-Hant";
 let activeCurrency = "JPY";
 
@@ -30,10 +22,27 @@ function escapeRegExp(value) {
 }
 
 /** Select a supported language and keep the document's language metadata in sync. */
-export function setLocale(locale = "zh-Hant") {
-  activeLocale = dictionaries[locale] ? locale : "zh-Hant";
+export async function setLocale(locale = "zh-Hant") {
+  const request = ++localeRequest;
+  if (!Object.hasOwn(dictionaries, locale) && Object.hasOwn(loaders, locale)) {
+    try {
+      dictionaries[locale] = (await loaders[locale]()).default;
+    } catch (error) {
+      console.warn("Locale unavailable", error);
+      locale = "zh-Hant";
+    }
+  }
+  if (request !== localeRequest) return false;
+  activeLocale = Object.hasOwn(dictionaries, locale) ? locale : "zh-Hant";
+  phraseKeySet = new Set([
+    ...Object.keys(zhHant.phrases),
+    ...Object.keys(dictionaries[activeLocale].phrases),
+  ]);
+  const keys = [...phraseKeySet].filter(key => key.length > 1).sort((a,b) => b.length - a.length);
+  phrasePattern = new RegExp(keys.map(escapeRegExp).join("|"), "g");
   document.documentElement.lang = activeLocale;
   document.documentElement.dataset.locale = activeLocale;
+  return true;
 }
 
 /** Return the active language. */
@@ -88,7 +97,6 @@ export function localizeHTML(html) {
   if (!phrasePattern) return wrapper.innerHTML;
 
   // Mark exact dictionary matches in translatable attributes such as placeholder and aria-label.
-  const phraseKeySet = new Set(phraseKeys);
   wrapper.querySelectorAll("*").forEach((element) => {
     if (element.hasAttribute("data-i18n")) return;
     for (const attribute of ["placeholder", "title", "aria-label", "alt"]) {
@@ -105,7 +113,7 @@ export function localizeHTML(html) {
     acceptNode(node) {
       if (
         !node.nodeValue?.trim() ||
-        node.parentElement?.closest("script, style, textarea")
+        node.parentElement?.closest("script, style, textarea, .editor-note, .reader-text, [data-user-text]")
       ) {
         return NodeFilter.FILTER_REJECT;
       }
@@ -136,7 +144,7 @@ export function localizeHTML(html) {
     // Option labels need a direct attribute because span elements are invalid inside <option>.
     if (
       node.parentElement?.tagName === "OPTION" &&
-      phraseKeys.includes(text.trim())
+      phraseKeySet.has(text.trim())
     ) {
       node.parentElement.dataset.i18n = text.trim();
       node.parentElement.textContent = t(text.trim());

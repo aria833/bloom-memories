@@ -83,6 +83,7 @@ function openShowcaseModal() {
     `;
 
     document.body.append(modal);
+    bindReader(modal);
 
     // 點擊遮罩關閉相冊
     modal.addEventListener("click", (event) => {
@@ -108,7 +109,11 @@ function openShowcaseModal() {
   state.albumShowcaseIndex = 0;
   state.showcaseTurnDirection = "none";
 
+  showcaseTrigger = document.activeElement;
+  document.querySelector("#app").inert = true;
   modal.classList.add("show");
+  modal.classList.remove("large-print");
+  modal.querySelector("#readLarge").setAttribute("aria-pressed", "false");
   document.body.classList.add("modal-open");
 
   updateShowcaseModal();
@@ -121,7 +126,10 @@ function openShowcaseModal() {
 function closeShowcaseModal() {
   const modal = document.querySelector("#showcaseModal");
 
+  if (modal && document.fullscreenElement === modal) document.exitFullscreen();
   modal?.classList.remove("show");
+  document.querySelector("#app").inert = false;
+  showcaseTrigger?.focus({ preventScroll: true });
   document.body.classList.remove("modal-open");
 }
 
@@ -151,7 +159,10 @@ function getActiveShowcaseCards() {
   // 已提交相冊
   if (state.activeShowcase === "submitted" && state.submittedPreviewOrder) {
     return (album.postcardIds || [])
-      .map((id) => postcards.find((postcard) => postcard.id === id))
+      .map((id) => {
+        const base = getPostcardById(id);
+        return base && Object.assign(Object.create(base), album.postcardEdits?.[id]);
+      })
       .filter(Boolean);
   }
 

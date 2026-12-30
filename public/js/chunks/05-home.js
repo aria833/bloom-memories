@@ -1,43 +1,33 @@
 function renderHome() {
   return `
-  <!-- Hero區塊 -->
-  <section class="hero-section">
-    <div class="page-container hero-grid">
-      <div class="hero-copy">
-          <span class="eyebrow">A LITTLE BOOK OF YOUR JOURNEY</span>
-          <h1 class="display-title mt-3 lh-sm">把旅途中的小小發現<br>收藏成一冊回憶</h1>
-          <p class="body-copy">挑選 Pikmin Bloom 中的明信片、紀錄當時的心情，製作成可以翻閱、保存，也能送給朋友的實體相冊。</p>
-          <div class="hero-actions">
-            <button class="btn btn-primary btn-lg" data-route="studio">開始製作 <i class="bi bi-arrow-right ms-1"></i>
-            </button>
-            <button class="btn btn-outline-primary" data-route="shop">瀏覽商品</button>
-          </div>
-          <div class="hero-note"><i class="bi bi-info-circle me-1"></i>非官方獨立概念作品，使用模擬資料展示體驗。
-          </div>
+  <section class="folio-hero">
+    <div class="page-container folio-grid">
+      <div class="folio-intro">
+        <span class="eyebrow">POSTCARD BOOKS &nbsp; / &nbsp; VOL. 01</span>
+        <h1>${words("把旅途中的小小發現<br>收藏成一冊回憶", "Little discoveries,<br>bound in a book.", "旅の小さな発見を<br>一冊の思い出に。")}</h1>
+        <p>${words("挑選 Pikmin Bloom 明信片，寫下沿途的故事。為自己留一冊，或送給一起出發的人。","Gather your Pikmin Bloom postcards and write the stories behind them. Keep a copy or give one to your travel companion.","Pikmin Bloom のポストカードに、旅の物語を添えて。自分のために、または一緒に旅した人へ。")}</p>
+        <div class="folio-actions">
+          <button class="btn btn-primary btn-lg" data-route="studio">${state.demoActive ? t("開始製作") : words("立即體驗","Try the studio","体験する")} <i class="bi bi-arrow-right"></i></button>
+          <button class="folio-link" data-showcase="travel"><i class="bi bi-book"></i> ${t("翻閱範例")}</button>
         </div>
-        <div class="hero-art">
-          <div class="hero-orbit"></div>
-          <div class="album-stack">
-          <div class="album-back"></div>
-          <div class="album-front">
-            <div class="album-cover-art">
-              <img src="/images/album_2.webp" alt="" class="cover-photo">
-            </div>
-          </div>
-        </div>
-        <div class="floating-postcard">
-          <div class="postcard-scene has-photo">
-            <img class="postcard-photo" src="/images/sample-yamagata/yamagata_1.webp" alt="山形旅行明信片照片">
-            <span class="sample-photo-sticker" aria-hidden="true">✿</span>
-          </div>
-          <div class="floating-postcard-caption">Yamagata · 2025.12</div>
-        </div>
+        <small>${words("草稿僅暫存在此分頁。請使用範例素材，勿填寫個資。","Drafts stay in this tab. Use sample data only.","下書きはこのタブ専用です。サンプル素材をお使いください。")}</small>
       </div>
+      <button class="folio-still" data-showcase="travel">
+        <span class="visually-hidden">${words("翻閱山形旅行相冊","Read the Yamagata album","山形のアルバムを開く")}</span>
+        <svg aria-hidden="true" class="folio-trail" viewBox="0 0 600 480" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-dasharray="4 6" d="M4 363C-20 85 173 19 369 56S617 253 530 383Q392 521 73 410"/>
+          <path d="M56 163l-32-13 62-22-26 55-4-20 30-35-45 28"/>
+        </svg>
+        <span class="folio-book"><img fetchpriority="high" width="1023" height="684" src="/images/album_2.webp" alt=""></span>
+        <span class="folio-slip"><img src="/images/sample-yamagata/yamagata_1.webp" alt="" width="1023" height="684"><span>Yamagata, Japan</span></span>
+        <span class="folio-seal">BLOOM<br><i class="bi bi-flower1"></i><br>POST • 25</span>
+        <span class="folio-index">01 &nbsp; / &nbsp; 03 &nbsp; — &nbsp; YAMAGATA</span>
+      </button>
     </div>
   </section>
-          
+
   <!-- 步驟 -->
-  <section class="section-block">
+  <section class="section-block folio-steps">
     <div class="page-container">
       <div class="section-heading-row">
         <div>
@@ -48,17 +38,17 @@ function renderHome() {
       </div>
       <div class="steps-grid">
         <article class="surface step-card">
-          <div class="step-number">01</div>
+          <div class="step-number"><i class="bi bi-postcard"></i> 01</div>
           <h3>挑選明信片</h3>
           <p>從收藏中選出最想留住的片段。</p>
         </article>
         <article class="surface step-card">
-          <div class="step-number">02</div>
+          <div class="step-number"><i class="bi bi-pen"></i> 02</div>
           <h3>編輯專屬內容</h3>
           <p>加上一句回憶、日期或小小裝飾。</p>
         </article>
         <article class="surface step-card">
-          <div class="step-number">03</div>
+          <div class="step-number"><i class="bi bi-journal-bookmark"></i> 03</div>
           <h3>確認並印製</h3>
           <p>預覽整本相冊，選擇自用或贈禮，再確認訂單。</p>
         </article>
@@ -79,7 +69,7 @@ function renderHome() {
       <div class="showcase-grid">
         <button class="surface showcase-card showcase-button" data-showcase="self">
           <div class="showcase-image">
-            <div class="showcase-cover-photo"><img src="/images/album_1.webp" alt="旅行相冊範例照片"><span class="showcase-photo-sticker">✿</span></div>
+            <div class="showcase-cover-photo"><img loading="lazy" src="/images/album_1.webp" alt="旅行相冊範例照片"><span class="showcase-photo-sticker">✿</span></div>
           </div>
           <span class="eyebrow">FOR MYSELF</span>
           <h3>致勇敢的自己</h3>
@@ -88,16 +78,16 @@ function renderHome() {
         </button>
         <button class="surface showcase-card showcase-button" data-showcase="travel">
           <div class="showcase-image">
-            <div class="showcase-cover-photo"><img src="/images/album_2.webp" alt="山形旅行相冊範例照片"><span class="showcase-photo-sticker">✦</span></div>
+            <div class="showcase-cover-photo"><img loading="lazy" src="/images/album_2.webp" alt="山形旅行相冊範例照片"><span class="showcase-photo-sticker">✦</span></div>
           </div>
           <span class="eyebrow">FOR US</span>
           <h3>我們的第一次海外旅行</h3>
-          <p>以山形為起點，紀錄一起走過的風景與共同體驗。</p>
+          <p>${words("從桃園飛往仙台，一路走進山形的冬天。","From Taoyuan to Sendai, then into winter in Yamagata.","桃園から仙台へ。ふたりで山形の冬を歩く。")}</p>
           <span class="showcase-cta">翻閱範例 <i class="bi bi-arrow-up-right"></i></span>
         </button>
         <button class="surface showcase-card showcase-button" data-showcase="family">
           <div class="showcase-image">
-            <div class="showcase-cover-photo"><img src="/images/album_3.webp" alt="成長日記相冊範例照片"><span class="showcase-photo-sticker">♡</span></div>
+            <div class="showcase-cover-photo"><img loading="lazy" src="/images/album_3.webp" alt="成長日記相冊範例照片"><span class="showcase-photo-sticker">♡</span></div>
           </div>
           <span class="eyebrow">FOR FAMILY</span>
           <h3>成長日記</h3>
@@ -113,7 +103,7 @@ function renderHome() {
     <div class="page-container">
       <div class="gift-panel">
         <div class="gift-illustration">
-          <img src="/images/album_gift.webp" alt="禮物範例" class="cover-photo">
+          <img loading="lazy" src="/images/album_gift.webp" alt="禮物範例" class="cover-photo">
         </div>
         <div>
         <span class="eyebrow">A GIFT OF MEMORIES</span>

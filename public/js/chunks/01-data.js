@@ -100,7 +100,7 @@ const showcaseAlbums = {
 
   travel: {
     title: "我們的第一次海外旅行",
-    desc: "以山形為起點，收藏兩個人一起走過的風景。",
+    desc: "從桃園飛往仙台，一路走進山形的冬天。",
     coverImage: "/images/album_2.webp",
     backImage: "/images/coverback_2.webp",
     coverTitle: "我們的第一次海外旅行",
@@ -108,13 +108,13 @@ const showcaseAlbums = {
     translations: {
       en: {
         title: "Our First Trip Abroad",
-        desc: "Collecting the places and memories we explored together in Yamagata.",
+        desc: "From Taoyuan to Sendai, then into winter in Yamagata.",
         coverTitle: "Our First Trip Abroad",
         coverSubtitle: "I want to set off with you again.",
       },
       ja: {
         title: "ふたりの初めての海外旅行",
-        desc: "山形を出発点に、ふたりで歩いた風景を集めて。",
+        desc: "桃園から仙台へ。ふたりで山形の冬を歩く。",
         coverTitle: "ふたりの初めての海外旅行",
         coverSubtitle: "次もまた、あなたと一緒に出かけたい。",
       },
@@ -238,8 +238,7 @@ function getShowcasePostcards(albumId) {
 const state = {
   route: "home",
   step: 1,
-  loggedIn: false,
-  user: { name: "test", email: "" },
+  demoActive: false,
   drafts: [],
   currentDraftId: null,
   isCreatingDraft: false,
@@ -279,8 +278,6 @@ const state = {
   activeShowcase: null,
   albumPrintQty: 1,
   addOnIds: [],
-  addresses: [],
-  editingAddressId: null,
   selectedDecoration: null,
   selectedDecorationId: null,
   locationContinent: "all",

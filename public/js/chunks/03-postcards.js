@@ -1,75 +1,30 @@
-function createDraft() {
-  if (!state.loggedIn) return requireLogin("create");
-  if (
-    state.drafts.filter((draft) => draft.status !== "submitted").length >=
-    MAX_DRAFTS
-  ) {
-    toast(
-      `每位使用者最多可保留 ${MAX_DRAFTS} 本未完成草稿。請先繼續編輯或刪除一本草稿。`,
-      "草稿數量已達上限",
-    );
-    state.route = "account";
-    state.accountTab = "drafts";
-    return render();
-  }
-  const id = `draft-${Date.now()}`;
-  const title =
-    document.querySelector("#newAlbumName")?.value.trim() || t("我的旅行相冊");
-  const draft = {
-    id,
-    title,
-    postcardIds: [],
-    coverStyle: "white",
-    coverTitle: title,
-    coverSubtitle: t("把旅途中的小小發現收藏起來"),
-    lastStep: 2,
-    updatedAt: new Date().toISOString(),
-  };
-  state.drafts.unshift(draft);
-  state.currentDraftId = id;
-  state.selectedIds = [];
-  state.coverStyle = draft.coverStyle;
-  state.coverTitle = draft.coverTitle;
-  state.coverSubtitle = draft.coverSubtitle || "";
-  state.authorName = "";
-  state.completedDate = new Date().toISOString().slice(0, 10);
-  state.printDate = "";
-  state.step = 2;
-  state.route = "studio";
-  syncDraft();
-  render();
-}
-
 function getSelectedPostcards() {
   const draft = currentDraft();
-  const ids = draft?.postcardIds || state.selectedIds;
-  return ids
-    .map((id) => postcards.find((card) => card.id === id))
-    .filter(Boolean);
+  if (!draft) return state.selectedIds.map(getPostcardById).filter(Boolean);
+
+  // Inherit immutable catalog fields. Only own edits are serialized.
+  draft.postcardEdits ??= {};
+  return draft.postcardIds.map((id) => {
+    const card = getPostcardById(id);
+    if (!card) return null;
+    const edit = draft.postcardEdits[id];
+    if (edit && Object.getPrototypeOf(edit) === card) return edit;
+    return draft.postcardEdits[id] = Object.assign(Object.create(card), edit);
+  }).filter(Boolean);
 }
 
 function getPostcardById(id) {
   return postcards.find((card) => card.id === id);
 }
 
-/** Show each postcard's translated sample note until the user edits it. */
-function getPostcardNoteText(card) {
-  if (!card) return "";
-
-  const language = state?.language || "zh-Hant";
-  const originalNote = card.note || "";
-  const currentText = card.text ?? originalNote;
-
-  if (language !== "zh-Hant" && currentText === originalNote) {
-    return card.translations?.[language]?.note || currentText;
-  }
-
-  return currentText;
+function getMemoryText(card) {
+  if (card.layout === "original" || !Object.hasOwn(card, "text")) return "";
+  return card.text ?? "";
 }
 
 function sceneHTML(card, extraClass = "") {
   const image = card?.image
-    ? `<img class="postcard-photo" src="${escapeHTML(card.image.replace(/^\.\.\/\.\.\//, "/"))}" alt="${escapeHTML(getPostcardFieldText(card, "place") || "旅行明信片")}" loading="lazy" onerror="this.hidden=true;this.parentElement.classList.remove('has-photo')">`
+    ? `<img class="postcard-photo" src="${escapeHTML(card.image.replace(/^\.\.\/\.\.\//, "/"))}" alt="${escapeHTML(getPostcardFieldText(card, "place") || "旅行明信片")}" loading="lazy">`
     : "";
   return `<div class="postcard-scene ${escapeHTML(card?.scene || "scene-1")} ${card?.image ? "has-photo" : ""} ${extraClass}">${image}</div>`;
 }
@@ -103,7 +58,7 @@ function decorationHTML(card, { interactive = true } = {}) {
   <button
     type="button"
     class="postcard-decoration decor-${option.id} ${selected ? "is-selected" : ""}"
-    data-move-decoration="${item.id}"
+    ${interactive ? `data-move-decoration="${escapeHTML(item.id)}"` : 'disabled aria-hidden="true"'}
     aria-label="選取或移動${option.label}"
     aria-pressed="${selected}"
     style="left:${item.x}%;top:${item.y}%;width:${size}px;height:${size}px"
@@ -192,28 +147,4 @@ function stepperHTML() {
       return `<div class="stepper-item ${status}" ${number === current ? 'aria-current="step"' : ""}><div class="stepper-circle">${number < current ? '<i class="bi bi-check-lg"></i>' : number}</div><div class="stepper-label">${label}</div></div>`;
     },
   ).join("")}</div>`;
-}
-
-function scrollToCurrentStep() {
-  const container = document.querySelector(".progress-wrap");
-  const currentStep = container?.querySelector(".stepper-item.active");
-
-  if (!container || !currentStep) return;
-
-  const containerRect = container.getBoundingClientRect();
-  const stepRect = currentStep.getBoundingClientRect();
-
-  const targetLeft =
-    container.scrollLeft +
-    stepRect.left -
-    containerRect.left -
-    (container.clientWidth - currentStep.clientWidth) / 2;
-
-  container.scrollTo({
-    left: Math.max(
-      0,
-      Math.min(targetLeft, container.scrollWidth - container.clientWidth),
-    ),
-    behavior: "smooth",
-  });
 }

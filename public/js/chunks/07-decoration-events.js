@@ -16,6 +16,7 @@ document.addEventListener("click", (event) => {
   const card = getSelectedPostcards()[state.editorIndex];
   if (!card) return;
   const id = removeButton.dataset.deleteDecoration;
+  rememberCard(card);
   card.decorations = (card.decorations || []).filter((item) => item.id !== id);
   state.selectedDecorationId = null;
   saveLocal();
@@ -62,6 +63,8 @@ document.addEventListener("pointerdown", (event) => {
 
   draggingDecoration = {
     id: item.dataset.moveDecoration,
+    item, startX: event.clientX, startY: event.clientY,
+    x: decoration.x, y: decoration.y,
     canvas:
       item.closest("#activePostcardCanvas") ||
       item.closest(".printed-postcard"),
@@ -72,7 +75,15 @@ document.addEventListener("pointerdown", (event) => {
 });
 
 document.addEventListener("pointermove", (event) => {
-  if (!resizingDecoration) return;
+  if (draggingDecoration?.pointerId === event.pointerId) {
+    const { x, y } = dragPosition(event, draggingDecoration);
+    const { item, canvas } = draggingDecoration;
+    item.style.left = x + "%";
+    item.style.top = y + "%";
+    canvas.classList.toggle("snap-x", x === 50);
+    canvas.classList.toggle("snap-y", y === 50);
+  }
+  if (resizingDecoration?.pointerId !== event.pointerId) return;
   const delta = Math.max(
     event.clientX - resizingDecoration.startX,
     event.clientY - resizingDecoration.startY,
@@ -87,7 +98,7 @@ document.addEventListener("pointermove", (event) => {
 });
 
 document.addEventListener("pointerup", (event) => {
-  if (resizingDecoration) {
+  if (resizingDecoration?.pointerId === event.pointerId) {
     const resize = resizingDecoration;
     const card = getSelectedPostcards()[state.editorIndex];
     const decoration = card?.decorations?.find((item) => item.id === resize.id);
@@ -99,6 +110,7 @@ document.addEventListener("pointerup", (event) => {
       ),
     );
     if (decoration) {
+      rememberCard(card);
       decoration.size = size;
       state.selectedDecorationId = decoration.id;
       saveLocal();
@@ -108,7 +120,7 @@ document.addEventListener("pointerup", (event) => {
     return;
   }
 
-  if (!draggingDecoration) return;
+  if (draggingDecoration?.pointerId !== event.pointerId) return;
   const canvas = draggingDecoration.canvas;
   const card = getSelectedPostcards()[state.editorIndex];
   const decoration = card?.decorations?.find(
@@ -116,15 +128,8 @@ document.addEventListener("pointerup", (event) => {
   );
 
   if (canvas && decoration) {
-    const rect = canvas.getBoundingClientRect();
-    const x = Math.max(
-      3,
-      Math.min(97, ((event.clientX - rect.left) / rect.width) * 100),
-    );
-    const y = Math.max(
-      3,
-      Math.min(97, ((event.clientY - rect.top) / rect.height) * 100),
-    );
+    const { x, y } = dragPosition(event, draggingDecoration);
+    if (x !== decoration.x || y !== decoration.y) rememberCard(card);
     decoration.x = x;
     decoration.y = y;
     state.selectedDecorationId = decoration.id;
@@ -135,6 +140,7 @@ document.addEventListener("pointerup", (event) => {
 });
 
 document.addEventListener("pointercancel", () => {
+  if (draggingDecoration || resizingDecoration) render();
   draggingDecoration = null;
   resizingDecoration = null;
 });

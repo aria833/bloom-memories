@@ -67,7 +67,7 @@ function renderCover() {
     : null;
 
   // 第一張明信片的圖片
-  const postcardImage = firstPostcard?.image || "";
+  const postcardImage = coverURL(state.coverImage) || firstPostcard?.image || "";
 
   return studioShell(`
     <div class="container">
@@ -88,6 +88,10 @@ function renderCover() {
 
         <!-- 左側：封面樣式選擇 -->
         <div class="cover-options">
+          <label class="field-label" for="coverImageUpload">${words("封面照片","Cover photo","表紙の写真")}</label>
+          <small class="d-block mb-2">${words("僅暫存於本分頁，請勿使用私人照片。","Tab only. Avoid private photos.","このタブのみ。私的な写真は使用しないでください。")}</small>
+          <input id="coverImageUpload" type="file" accept="image/png,image/jpeg,image/webp" class="form-control mb-2">
+          ${state.coverImage ? `<button id="removeCoverImage" class="btn btn-outline-primary mb-3">${words("移除照片","Remove photo","写真を削除")}</button>` : ""}
           <h3 class="field-label">封面樣式</h3>
 
           ${styles
@@ -98,6 +102,7 @@ function renderCover() {
                     state.coverStyle === style.id ? "active" : ""
                   }"
                   type="button"
+                  aria-label="${t(style.name)}"
                   data-cover-style="${style.id}"
                   aria-pressed="${state.coverStyle === style.id}"
                 >
@@ -142,7 +147,7 @@ function renderCover() {
                 ? `
                   <img
                     class="cover-book__postcard"
-                    src="${postcardImage}"
+                    src="${escapeHTML(postcardImage)}"
                     alt="${escapeHTML(getPostcardFieldText(firstPostcard, "place") || "相冊明信片")}"
                   >
                 `
@@ -335,7 +340,7 @@ function renderPreview() {
             ? `
               <img
                 class="cover-book__postcard"
-                src="${firstPostcard.image || ""}"
+                src="${escapeHTML(coverURL(state.coverImage) || firstPostcard.image || "")}"
                 alt="${escapeHTML(getPostcardFieldText(firstPostcard, "place") || "相冊明信片")}"
               >
             `
@@ -372,7 +377,7 @@ function renderPreview() {
 
     const title = getPostcardFieldText(card, "place") || "旅行回憶";
     const date = card.includeDate ? card.date : "";
-    const copy = (getPostcardNoteText(card) || "").trim();
+    const copy = getMemoryText(card);
 
     return `
     <div class="printed-postcard postcard-landscape">
@@ -389,7 +394,7 @@ function renderPreview() {
           ${escapeHTML(date || "")}
         </span>
 
-        <div class="editor-note"></div>
+        <div class="editor-note">${escapeHTML(copy)}</div>
       </div>
 
       ${decorationHTML(card, { interactive: false })}
@@ -475,6 +480,7 @@ function renderPreview() {
               ${spread}
             </div>
 
+            ${readingCopy(selected[spreadIndex - 1])}
             <div class="preview-controls">
               <button
                 id="previewPrevious"
@@ -730,7 +736,7 @@ function renderPrintConfirm() {
 }
 
 function renderStudio() {
-  if (!state.loggedIn) return renderAuth();
+  if (!state.demoActive && !currentDraft() && !state.isCreatingDraft) startGuestAlbum();
   const draft = currentDraft();
   if (!draft && state.step !== 1) {
     state.step = 1;

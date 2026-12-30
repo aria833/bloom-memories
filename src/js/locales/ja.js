@@ -11,6 +11,9 @@ export default {
   settings: "設定",
   languageChanged: "言語を切り替えました。",
   currencyChanged: "通貨を切り替えました。",
+  "儲存中…": "保存中…",
+  "儲存失敗，請檢查瀏覽器儲存空間後重試。": "保存できませんでした。ブラウザーの保存容量を確認し、もう一度お試しください。",
+  "展示工作區": "デモスペース",
   phrases: {
   ...phraseBatch1,
   ...phraseBatch2,

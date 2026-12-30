@@ -11,12 +11,13 @@ document.addEventListener("click", (event) => {
   const infoPanel = event.target.closest("[data-info-panel]");
   if (infoPanel) {
     state.infoPage = infoPanel.dataset.infoPanel;
-    state.route = "faq";
+    state.route = state.infoPage;
     render();
     return;
   }
   const showcase = event.target.closest("[data-showcase]");
   if (showcase) {
+    showcase.focus({ preventScroll: true });
     state.activeShowcase = showcase.dataset.showcase;
     state.albumShowcaseIndex = 0;
     openShowcaseModal();
@@ -77,8 +78,9 @@ document.addEventListener("click", (event) => {
   if (routeButton) {
     event.preventDefault();
     const route = routeButton.dataset.route;
+    if (routeButton.matches("[data-save-exit]") && !saveLocal()) return;
     if (route === "studio") {
-      if (!state.loggedIn) return requireLogin("studio");
+      if (!state.demoActive && !currentDraft()) startGuestAlbum();
       const draft = currentDraft();
       if (draft) {
         state.step = draft.lastStep || 2;
@@ -86,7 +88,8 @@ document.addEventListener("click", (event) => {
       } else state.step = 1;
     }
     if (route === "checkout") return goToCheckout("album");
-    if (route === "account" && !state.loggedIn) {
+    if (route === "account" && !state.demoActive) {
+      if (routeButton.hasAttribute("data-save-exit")) return setRoute("home");
       state.returnTo = "account";
       state.route = "auth";
       return render();
@@ -124,11 +127,7 @@ document.addEventListener("click", (event) => {
         `每本相冊最多選取 ${MAX_POSTCARDS} 張明信片。`,
         "已達選取上限",
       );
-    state.selectedIds.sort(
-      (a, b) =>
-        postcards.findIndex((card) => card.id === a) -
-        postcards.findIndex((card) => card.id === b),
-    );
+    // Keep the sequence chosen by the user, including manual rearrangements.
     syncDraft();
     render();
     return;
@@ -156,6 +155,7 @@ document.addEventListener("click", (event) => {
   if (layoutButton) {
     const card = getSelectedPostcards()[state.editorIndex];
     if (card) {
+      rememberCard(card);
       card.layout = layoutButton.dataset.layout;
       state.currentLayout = card.layout;
       if (card.layout === "original") {
@@ -175,6 +175,7 @@ document.addEventListener("click", (event) => {
       return toast("每張明信片最多放置 8 個裝飾。", "已達裝飾上限");
     const type = decorButton.dataset.decoration;
     const index = card.decorations.length;
+    rememberCard(card);
     card.decorations.push({
       id: `decor-${Date.now()}-${index}`,
       type,
@@ -192,6 +193,7 @@ document.addEventListener("click", (event) => {
   if (event.target.closest("[data-clear-decorations]")) {
     const card = getSelectedPostcards()[state.editorIndex];
     if (card) {
+      rememberCard(card);
       card.decorations = [];
       state.selectedDecorationId = null;
       saveLocal();

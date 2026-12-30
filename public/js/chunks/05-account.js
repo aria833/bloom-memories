@@ -1,11 +1,9 @@
 function renderAccount() {
-  if (!state.loggedIn) return renderAuth();
+  if (!state.demoActive) return renderAuth();
   const tabs = [
     { id: "drafts", label: "草稿相冊", icon: "bi-journal" },
     { id: "orders", label: "訂單紀錄", icon: "bi-receipt" },
     { id: "wishlist", label: "商品願望清單", icon: "bi-heart" },
-    { id: "profile", label: "個人資料", icon: "bi-person" },
-    { id: "addresses", label: "地址簿", icon: "bi-geo-alt" },
   ];
   let content = "";
   const activeDrafts = state.drafts.filter(
@@ -131,38 +129,7 @@ function renderAccount() {
 </div><h3>${escapeHTML(getProductText(product, "name"))}</h3><p>${money(product.price)}</p><button class="btn btn-sm btn-outline-primary" data-product-detail="${product.id}">查看商品</button></article>`,
           )
           .join("")}</div>`
-      : `<div class="empty-state"><i class="bi bi-heart"></i><h3>願望清單還是空的</h3><p商品先收藏起來。</p><button class="btn btn-primary" data-route="shop">瀏覽商品</button></div>`;
+      : `<div class="empty-state"><i class="bi bi-heart"></i><h3>願望清單還是空的</h3><p>${words("把喜歡的商品先收藏起來。","Save your favorite items here.","お気に入りの商品を保存しましょう。")}</p><button class="btn btn-primary" data-route="shop">瀏覽商品</button></div>`;
   }
-  if (state.accountTab === "profile")
-    content = `<label class="field-label">顯示名稱</label><input class="form-control mb-3" id="profileName" value="${escapeHTML(state.user.name)}"><label class="field-label">電子郵件</label><input class="form-control mb-3" value="${escapeHTML(state.user.email)}" disabled><button class="btn btn-primary" id="saveProfile">儲存資料</button>`;
-  if (state.accountTab === "addresses") {
-    const editing = state.addresses.find(
-      (address) => address.id === state.editingAddressId,
-    );
-    content = `<form id="addressForm" class="surface p-3 mb-4"><h3 class="h5 mb-3">${editing ? "修改地址" : "新增地址"}</h3><div class="row g-3"><div class="col-md-6"><label class="form-label" for="addressLabel">地址名稱</label><input class="form-control" id="addressLabel" required value="${escapeHTML(editing?.label || "")}" placeholder="例如：住家"></div><div class="col-md-6"><label class="form-label" for="addressRecipient">收件人</label><input class="form-control" id="addressRecipient" required value="${escapeHTML(editing?.recipient || state.user.name)}"></div><div class="col-md-6"><label class="form-label" for="addressPhone">聯絡電話</label><input class="form-control" id="addressPhone" value="${escapeHTML(editing?.phone || "")}" placeholder="國碼＋電話"></div><div class="col-md-6"><label class="form-label" for="addressRegion">國家／地區</label><input class="form-control" id="addressRegion" required value="${escapeHTML(editing?.region || "")}" placeholder="例如：台灣"></div><div class="col-12"><label class="form-label" for="addressFull">完整地址</label><textarea class="form-control" id="addressFull" rows="2" required>${escapeHTML(editing?.address || "")}</textarea></div><div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit">${editing ? "儲存修改" : "新增地址"}</button>${editing ? '<button class="btn btn-outline-secondary" type="button" id="cancelAddressEdit">取消</button>' : ""}</div></div></form>${
-      state.addresses.length
-        ? state.addresses
-            .map(
-              (
-                address,
-              ) => `<article class="surface p-3 mb-3 address-entry"><div class="d-flex justify-content-between gap-3 flex-wrap"><div><strong>${escapeHTML(address.label)}</strong><div class="small text-secondary mt-1">${escapeHTML(address.recipient)}${address.phone ? " · " + escapeHTML(address.phone) : ""}</div><p class="mb-0 mt-2">${escapeHTML(address.region)}
-${address.postalCode ? ` ${escapeHTML(address.postalCode)}` : ""}
- · ${escapeHTML(address.address)}</p></div><div class="d-flex gap-2 flex-shrink-0 align-self-start"><button
-  class="btn btn-sm btn-outline-primary address-action-btn"
-  data-edit-address="${address.id}"
->
-  修改
-</button>
-<button
-  class="btn btn-sm btn-outline-danger address-action-btn"
-  data-delete-address="${address.id}"
->
-  刪除
-</button></div></div></article>`,
-            )
-            .join("")
-        : '<div class="empty-state"><i class="bi bi-geo-alt"></i><h3>尚未儲存地址</h3><p>新增常用地址，結帳時就能快速管理收件資訊。</p></div>'
-    }`;
-  }
-  return `<div class="page-container"><section class="page-intro"><span class="eyebrow">YOUR SPACE</span><h1 class="mt-2">我的帳戶</h1><p>管理草稿相冊、已提交的訂單與商品願望清單。</p></section><div class="account-layout"><aside class="surface account-menu">${tabs.map((tab) => `<button class="${state.accountTab === tab.id ? "active" : ""}" data-account-tab="${tab.id}"><i class="bi ${tab.icon}"></i>${tab.label}</button>`).join("")}<button id="signOut"><i class="bi bi-box-arrow-right"></i>登出</button></aside><section class="surface account-main"><h2>${tabs.find((tab) => tab.id === state.accountTab)?.label || "我的帳戶"}</h2>${content}</section></div></div>`;
+  return `<div class="page-container"><section class="page-intro"><span class="eyebrow">YOUR SPACE</span><h1 class="mt-2">${words("展示工作區","Demo workspace","デモスペース")}</h1><p>管理草稿相冊、已提交的訂單與商品願望清單。</p></section><div class="account-layout"><aside class="surface account-menu">${tabs.map((tab) => `<button class="${state.accountTab === tab.id ? "active" : ""}" data-account-tab="${tab.id}"><i class="bi ${tab.icon}"></i>${tab.label}</button>`).join("")}${dataControls()}</aside><section class="surface account-main"><h2>${tabs.find((tab) => tab.id === state.accountTab)?.label || t("展示工作區")}</h2>${content}</section></div></div>`;
 }

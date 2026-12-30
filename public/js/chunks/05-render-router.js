@@ -1,4 +1,5 @@
 function render() {
+  const changed = syncLocation();
   document
     .querySelectorAll("[data-route]")
     .forEach((button) =>
@@ -44,7 +45,8 @@ function render() {
     faq: "常見QA｜Bloom Memories",
     shipping: "配送資訊｜Bloom Memories",
     studio: "製作相冊｜Bloom Memories",
-    account: "我的帳戶｜Bloom Memories",
+    account: t("展示工作區") + "｜Bloom Memories",
+    auth: t("展示工作區") + "｜Bloom Memories",
   };
   document.title = t(
     routeTitles[state.route] || "Bloom Memories｜UNOFFICIAL CONCEPT PROJECT",
@@ -135,37 +137,24 @@ function render() {
     );
 
   applyI18n(document);
+  document.querySelector("#clearDemo").textContent = words("清除此分頁資料","Clear this tab’s data","このタブのデータを消去");
   updateCartCount();
+  finishNavigation(changed);
+  const stage = main.querySelector(".book-preview-stage");
+  if (stage) bindSwipe(stage, (dir) =>
+    main.querySelector(dir > 0 ? "#previewNext" : "#previewPrevious")?.click());
 }
 function goToCheckout(kind) {
   state.checkoutKind = kind;
-  if (!state.loggedIn) return requireLogin("checkout");
+  saveLocal();
+  if (!state.demoActive) return enterWorkspace("checkout");
   state.route = "checkout";
   render();
 }
 function placeOrder() {
-  const name =
-    document.querySelector("#shipName")?.value.trim() ||
-    document.querySelector("#checkoutName")?.value.trim() ||
-    state.user.name;
-  const address =
-    document.querySelector("#shipAddress")?.value.trim() ||
-    document.querySelector("#checkoutAddress")?.value.trim();
-  const email =
-    document.querySelector("#checkoutEmail")?.value.trim() || state.user.email;
-
-  const phone = document.querySelector("#checkoutPhone")?.value.trim() || "";
-
-  const postalCode =
-    document.querySelector("#checkoutPostal")?.value.trim() || "";
-  const country =
-    document.querySelector("#shipCountry")?.value ||
-    document.querySelector("#checkoutCountry")?.value;
-  if (!name || !address) {
-    toast("請先填寫收件人姓名與完整地址。", "還有資料尚未完成");
-    document.querySelector("#shipName, #checkoutName")?.focus();
-    return;
-  }
+  if (!document.querySelector("#checkoutForm")?.reportValidity()) return;
+  const country = document.querySelector("#checkoutCountry")?.value;
+  if (!["日本", "台灣", "其他地區"].includes(country)) return;
   if (country === "Other" || country === "其他地區") {
     toast(
       "這個目的地的配送支援狀態尚未確認，請選擇原型中可模擬的目的地。",
@@ -216,20 +205,20 @@ function placeOrder() {
     giftWrap: state.gift && state.giftWrap,
     ribbon: state.gift && state.ribbon,
     giftMessage: state.gift ? state.giftMessage : "",
-    recipient: name,
     country,
     createdAt: new Date().toISOString(),
     printQty: state.checkoutKind === "album" ? state.albumPrintQty : 0,
     type: state.checkoutKind,
-    postcardIds: [...(currentDraft()?.postcardIds || [])],
+    postcardIds: state.checkoutKind === "album" ? [...(currentDraft()?.postcardIds || [])] : [],
+    postcardEdits: state.checkoutKind === "album"
+      ? structuredClone(currentDraft()?.postcardEdits ?? {}) : {},
     coverTitle: state.coverTitle,
     coverSubtitle: state.coverSubtitle,
     coverStyle: state.coverStyle,
-    coverImage: state.coverImage || "",
+    coverImage: state.checkoutKind === "album" ? state.coverImage || "" : "",
     authorName: state.authorName,
     completedDate: state.completedDate,
     printDate: state.printDate,
-    giftMessage: state.giftMessage,
     addOnIds: [...state.addOnIds],
   };
   state.orders = [state.order, ...(state.orders || [])];
@@ -241,28 +230,6 @@ function placeOrder() {
       draft.status = "submitted";
       draft.orderId = state.order.id;
     }
-  }
-  const normalizedAddress = address.trim();
-  const normalizedCountry = country.trim();
-
-  const existingAddress = state.addresses.find(
-    (item) =>
-      item.address.trim() === normalizedAddress &&
-      item.region.trim() === normalizedCountry &&
-      item.recipient.trim() === name.trim(),
-  );
-
-  if (!existingAddress) {
-    state.addresses.push({
-      id: `address-${Date.now()}`,
-      label: "結帳時新增",
-      recipient: name,
-      phone,
-      region: normalizedCountry,
-      address: normalizedAddress,
-      postalCode,
-      email,
-    });
   }
   saveLocal();
   state.route = "order";

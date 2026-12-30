@@ -52,7 +52,7 @@ function currentDraft() {
   return (
     state.drafts.find(
       (draft) =>
-        draft.id === state.currentDraftId && draft.status !== "submitted",
+        draft.id === state.currentDraftId && (state.demoActive || draft.guest) && draft.status !== "submitted",
     ) || null
   );
 }
@@ -77,8 +77,8 @@ function toast(message, title = "提醒") {
 
 function setRoute(route) {
   if (
-    ["studio", "account", "cart", "checkout"].includes(route) &&
-    !state.loggedIn
+    ["account", "checkout"].includes(route) &&
+    !state.demoActive
   ) {
     state.returnTo = route;
     state.route = "auth";
@@ -99,21 +99,46 @@ function setStep(step) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+const DEMO_KEY = "bloom:demo:v2";
+let endingDemo = false;
+let saveTimer;
+let saveFailed = false;
+
+function saveStatusHTML() {
+  if (saveFailed) return t("儲存失敗，請檢查瀏覽器儲存空間後重試。");
+  if (saveTimer) return t("儲存中…");
+  return '<i class="bi bi-check-circle-fill"></i> ' + t("已儲存");
+}
+
+function scheduleSave() {
+  const pending = Boolean(saveTimer);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveLocal, 300);
+  if (!pending) updateSaveLabel();
+}
+
+function flushSave() {
+  if (saveTimer) saveLocal();
+}
+
+window.addEventListener("pagehide", flushSave);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) flushSave();
+});
+
 function saveLocal() {
+  if (endingDemo) return false;
+  clearTimeout(saveTimer);
+  saveTimer = null;
   try {
     const snapshot = {
       drafts: state.drafts,
-      postcardEdits: postcards.map((card) => ({
-        id: card.id,
-        text: card.text,
-        includeDate: card.includeDate,
-        layout: card.layout,
-        decorations: card.decorations || [],
-      })),
+      checkoutKind: state.checkoutKind,
+      checkoutCountry: state.checkoutCountry,
+      currentDraftId: state.currentDraftId,
       cart: state.cart,
       wishlist: state.wishlist,
-      loggedIn: state.loggedIn,
-      user: state.user,
+      demoActive: state.demoActive,
       order: state.order,
       orders: state.orders || [],
       language: state.language,
@@ -128,30 +153,52 @@ function saveLocal() {
       completedDate: state.completedDate,
       printDate: state.printDate,
       addOnIds: state.addOnIds,
-      addresses: state.addresses,
     };
-    localStorage.setItem("postcardBookConcept", JSON.stringify(snapshot));
+    // Store identical JPEG data once across drafts, orders and active state.
+    const covers = [];
+    const json = JSON.stringify({ ...snapshot, covers }, (key, value) => {
+      if (key !== "coverImage" || !value) return value;
+      const index = covers.indexOf(value);
+      return index < 0 ? covers.push(value) - 1 : index;
+    });
+    sessionStorage.setItem(DEMO_KEY, json);
+    saveFailed = false;
   } catch (error) {
-    console.warn("Local prototype save unavailable:", error);
+    if (!saveFailed) toast(t("儲存失敗，請檢查瀏覽器儲存空間後重試。"));
+    saveFailed = true;
+    console.warn("Tab storage unavailable.");
   }
   updateSaveLabel();
+  return !saveFailed;
 }
 
 function loadLocal() {
   try {
     const saved = JSON.parse(
-      localStorage.getItem("postcardBookConcept") || "null",
+      sessionStorage.getItem(DEMO_KEY) || "null",
     );
     if (saved) {
       state.drafts = saved.drafts || [];
-      (saved.postcardEdits || []).forEach((edit) => {
-        const card = postcards.find((item) => item.id === edit.id);
-        if (card) Object.assign(card, edit);
-      });
+      const legacy = new Map((saved.postcardEdits || []).map(({ id, ...edit }) => [id, edit]));
+      for (const [id, edit] of legacy) {
+        if (edit.text === getPostcardById(id)?.note) delete edit.text;
+      }
+      for (const item of [saved, ...state.drafts, ...(saved.orders || []), saved.order]) {
+        if (!item) continue;
+        if (typeof item.coverImage === "number") {
+          item.coverImage = saved.covers?.[item.coverImage] ?? "";
+        }
+        if (legacy.size && item.postcardIds && !item.postcardEdits) {
+          item.postcardEdits = Object.fromEntries(item.postcardIds
+            .filter((id) => legacy.has(id))
+            .map((id) => [id, structuredClone(legacy.get(id))]));
+        }
+      }
       state.cart = saved.cart || [];
       state.wishlist = saved.wishlist || [];
-      state.loggedIn = Boolean(saved.loggedIn);
-      state.user = saved.user || state.user;
+      state.demoActive = Boolean(saved.demoActive);
+      state.checkoutKind = saved.checkoutKind || "general";
+      state.checkoutCountry = saved.checkoutCountry || "日本";
       state.order = saved.order || null;
       state.orders = saved.orders || (saved.order ? [saved.order] : []);
       state.language = saved.language || state.language;
@@ -166,21 +213,35 @@ function loadLocal() {
       state.completedDate = saved.completedDate || state.completedDate;
       state.printDate = saved.printDate || "";
       state.addOnIds = saved.addOnIds || [];
-      state.addresses = saved.addresses || [];
-      if (state.accountTab === "payments") state.accountTab = "profile";
-      state.currentDraftId =
-        state.drafts.find((draft) => draft.status !== "submitted")?.id ?? null;
-      if (state.currentDraftId)
-        state.selectedIds = [...(currentDraft()?.postcardIds || [])];
+      const active = state.drafts.filter((draft) => draft.status !== "submitted");
+      const draft = active.find((item) => item.id === saved.currentDraftId) ?? active[0];
+      if (draft && (state.demoActive || draft.guest)) restoreDraft(draft);
     }
   } catch (error) {
-    console.warn("Could not restore local prototype state:", error);
+    console.warn("Could not restore demo data.");
   }
+}
+
+function restoreDraft(draft) {
+  state.currentDraftId = draft.id;
+  state.isCreatingDraft = false;
+  state.selectedIds = [...draft.postcardIds];
+  state.coverTitle = draft.coverTitle ?? draft.title;
+  state.coverSubtitle = draft.coverSubtitle ?? "";
+  state.coverStyle = draft.coverStyle ?? "white";
+  state.coverImage = draft.coverImage ?? "";
+  state.authorName = draft.authorName ?? "";
+  state.completedDate = draft.completedDate ?? new Date().toISOString().slice(0, 10);
+  state.printDate = draft.printDate ?? "";
+  state.step = draft.lastStep || 2;
+  state.editorIndex = 0;
+  state.previewIndex = 0;
+  state.selectedDecorationId = null;
 }
 
 function updateSaveLabel() {
   const label = document.querySelector("#saveStatus");
-  if (label) label.innerHTML = '<i class="bi bi-check-circle-fill"></i> 已儲存';
+  if (label) label.innerHTML = saveStatusHTML();
   updateCartCount();
 }
 
@@ -213,8 +274,39 @@ function syncDraft() {
   saveLocal();
 }
 
-function requireLogin(destination) {
+function enterWorkspace(destination) {
   state.returnTo = destination;
   state.route = "auth";
+  render();
+}
+
+function reorderAlbum(order) {
+  if (!order?.postcardIds?.length || order.type === "general") {
+    return toast("這筆訂單沒有相冊資料可供再次下單。");
+  }
+  if (state.drafts.filter((draft) => draft.status !== "submitted").length >= MAX_DRAFTS) {
+    return toast("草稿數量已達上限");
+  }
+  state.order = order;
+  state.drafts = state.drafts.filter((d) => d.status !== "submitted");
+  const draft = {
+    id: `draft-${Date.now()}`,
+    title: `${order.title}（再次印製）`,
+    postcardIds: [...order.postcardIds],
+    postcardEdits: structuredClone(order.postcardEdits ?? {}),
+    authorName: order.authorName,
+    completedDate: order.completedDate,
+    printDate: order.printDate,
+    coverTitle: order.coverTitle || order.title,
+    coverSubtitle: order.coverSubtitle || "",
+    coverStyle: order.coverStyle || "white",
+    coverImage: order.coverImage || "",
+    lastStep: 6,
+    updatedAt: new Date().toISOString(),
+  };
+  state.drafts.unshift(draft);
+  restoreDraft(draft);
+  saveLocal();
+  state.route = "studio";
   render();
 }

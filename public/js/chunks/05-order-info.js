@@ -4,7 +4,7 @@ function renderOrder() {
   const status = state.order.status || "訂單已建立";
   const statuses = ["訂單已建立", "印刷製作中", "已出貨", "已送達"];
   const current = Math.max(0, statuses.indexOf(status));
-  return `<div class="page-container"><section class="success-layout surface"><div class="success-mark"><i class="bi bi-check-lg"></i></div><span class="eyebrow">ORDER CONFIRMED</span><h1 class="mt-2">訂單已建立！</h1><p>謝謝你把這段回憶交給我們。這是一筆模擬訂單，沒有實際付款或印刷作業。</p><div class="surface p-3 text-start mt-4"><div class="d-flex justify-content-between gap-3"><span class="small text-secondary">訂單編號</span><strong>${escapeHTML(state.order.id)}</strong></div><div class="d-flex justify-content-between gap-3 mt-3"><span class="small text-secondary">相冊名稱</span><strong>${escapeHTML(state.order.title)}</strong></div><div class="d-flex justify-content-between gap-3 mt-3"><span class="small text-secondary">訂單成立時間</span><strong>${new Date(state.order.createdAt).toLocaleString(state.language === "ja" ? "ja-JP" : state.language === "en" ? "en-US" : "zh-TW")}</strong></div><div class="d-flex justify-content-between gap-3 mt-3"><span class="small text-secondary">印刷本數</span><strong>${state.order.printQty || 0}</strong></div><div class="d-flex justify-content-between gap-3 mt-3"><span class="small text-secondary">訂單小計</span><strong>${money(state.order.total)}</strong></div></div><div class="status-timeline">${statuses.map((item, index) => `<div class="status-row ${index <= current ? "done" : ""}"><div class="status-dot"><i class="bi bi-check-lg"></i></div><div><h3>${item}</h3><p>${["訂單資料已建立。", "等待製作安排。", "出貨資訊將於後續更新。", "送達後完成此次旅程。"][index]}</p></div></div>`).join("")}</div><div class="d-flex gap-2 justify-content-center flex-wrap"><button class="btn btn-outline-primary" data-route="account">查看我的帳戶</button><button class="btn btn-outline-primary" data-route="home">返回首頁</button></div></section></div>`;
+  return `<div class="page-container"><section class="success-layout surface"><div class="success-mark"><i class="bi bi-check-lg"></i></div><span class="eyebrow">ORDER CONFIRMED</span><h1 class="mt-2">訂單已建立！</h1><p>謝謝你把這段回憶交給我們。這是一筆模擬訂單，沒有實際付款或印刷作業。</p><div class="surface p-3 text-start mt-4"><div class="d-flex justify-content-between gap-3"><span class="small text-secondary">訂單編號</span><strong>${escapeHTML(state.order.id)}</strong></div><div class="d-flex justify-content-between gap-3 mt-3"><span class="small text-secondary">相冊名稱</span><strong>${escapeHTML(state.order.title)}</strong></div><div class="d-flex justify-content-between gap-3 mt-3"><span class="small text-secondary">訂單成立時間</span><strong>${new Date(state.order.createdAt).toLocaleString(state.language === "ja" ? "ja-JP" : state.language === "en" ? "en-US" : "zh-TW")}</strong></div><div class="d-flex justify-content-between gap-3 mt-3"><span class="small text-secondary">印刷本數</span><strong>${state.order.printQty || 0}</strong></div><div class="d-flex justify-content-between gap-3 mt-3"><span class="small text-secondary">訂單小計</span><strong>${money(state.order.total)}</strong></div></div><div class="status-timeline">${statuses.map((item, index) => `<div class="status-row ${index <= current ? "done" : ""}"><div class="status-dot"><i class="bi bi-check-lg"></i></div><div><h3>${item}</h3><p>${["訂單資料已建立。", "等待製作安排。", "出貨資訊將於後續更新。", "送達後完成此次旅程。"][index]}</p></div></div>`).join("")}</div><div class="d-flex gap-2 justify-content-center flex-wrap"><button class="btn btn-outline-primary" data-route="account">${t("展示工作區")}</button><button class="btn btn-outline-primary" data-route="home">返回首頁</button></div></section></div>`;
 }
 function renderInfo() {
   if (["faq", "shipping"].includes(state.infoPage)) {
@@ -16,7 +16,7 @@ function renderInfo() {
       ],
       [
         "我可以中途離開再回來嗎？",
-        "可以。草稿會保存在目前瀏覽器的本機儲存空間；這不是雲端同步。",
+        words("重新整理同一分頁可以繼續。關閉分頁後草稿可能消失，並不會同步到其他裝置。", "You can reload this tab. Closing it may remove drafts. There is no cloud sync.", "同じタブで再読み込みできます。閉じると下書きが消えることがあります。クラウド同期はありません。"),
       ],
       [
         "已提交的相冊可以修改嗎？",
@@ -171,50 +171,17 @@ function renderInfo() {
   </div>
 `;
   }
-  if (state.infoPage === "privacy")
-    return `<div class="page-container"><section class="page-intro"><span class="eyebrow">PRIVACY</span><h1 class="mt-2">隱私權政策</h1><p>本頁為概念原型的示意政策，不構成正式法律文件。</p></section><article class="surface p-4 p-md-5 info-content"><div class="alert alert-warning">本原型僅用於展示概念。請勿輸入真實付款資料或不必要的敏感個人資訊。</div><h2>資料處理方式</h2><p>此原型使用瀏覽器 localStorage 暫存登入狀態、相冊草稿、地址簿、購物車、願望清單及模擬訂單，以展示主要互動流程。</p><h2>資料儲存與刪除</h2><p>資料保留在目前使用的瀏覽器與裝置中。清除網站資料或瀏覽器儲存空間可能會移除這些原型資料。此原型沒有雲端帳戶同步功能。</p><h2>付款與第三方服務</h2><p>不會處理真實付款、收集信用卡號、連接遊戲帳戶或實際物流服務。聯絡表單也不會傳送訊息。</p><h2>正式服務注意事項</h2><p>若未來發展成正式服務，需依實際資料流程補齊資料控制者資訊、處理目的、法律依據、保存期限、第三方服務、跨境傳輸、使用者權利及聯絡方式，並由專業人士審閱。</p></article></div>`;
-  if (state.infoPage === "contact")
-    return `
-      <div class="page-container">
-        <section class="page-intro">
-          <span class="eyebrow">CONTACT US</span>
-          <h1 class="mt-2">聯絡我們</h1>
-          <p>這是作品集中的非官方概念原型，表單只用來展示互動，不會真的寄出訊息。</p>
-        </section>
-        <section class="surface contact-form-wrap">
-          <form id="contactForm" class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label" for="contactName">姓名</label>
-              <input class="form-control" id="contactName" required placeholder="你的名字">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label" for="contactEmail">電子郵件</label>
-              <input class="form-control" id="contactEmail" type="email" required placeholder="name@example.com">
-            </div>
-            <div class="col-12">
-              <label class="form-label" for="contactTopic">聯絡主題</label>
-              <select class="form-select" id="contactTopic">
-                <option>相冊製作體驗</option>
-                <option>商品與加購</option>
-                <option>配送資訊</option>
-                <option>其他建議</option>
-              </select>
-            </div>
-            <div class="col-12">
-              <label class="form-label" for="contactMessage">訊息內容</label>
-              <textarea class="form-control" id="contactMessage" rows="5" required placeholder="寫下你的問題或建議…">
-              </textarea>
-            </div>
-            <div class="col-12">
-              <div class="d-flex  justify-content-center">
-                <button class="btn btn-primary w-100" type="submit">送出表單 <i class="bi bi-arrow-right ms-1"></i>
-                </button>
-              </div>
-              <p class="small text-secondary mt-3 mb-0">展示用表單，不會傳送或儲存個人資料。</p>
-            </div>
-          </form>
-        </section>
-      </div>`;
+  if (state.infoPage === "privacy" || state.infoPage === "contact") {
+    const contact = state.infoPage === "contact";
+    return `<div class="page-container"><section class="page-intro">
+      <h1>${contact ? t("聯絡我們") : t("隱私權政策")}</h1>
+      <p>${contact ? words("此展示網站不接收訊息。請勿提供聯絡方式或個人資訊。","This demo does not accept messages or contact details.","このデモではメッセージや連絡先を受け付けません。") :
+        words("此原型不使用分析追蹤、真實登入、付款或配送。載入網站會向代管服務請求檔案，開啟作品集會前往外部網站。草稿、文字、照片與模擬訂單暫存在分頁的 sessionStorage，瀏覽器復原分頁時也可能還原資料。請勿使用私人素材。離開共用裝置前請清除本分頁的展示資料。舊版 localStorage 與 IndexedDB 資料不會自動讀取，需另行清除。",
+        "No analytics, real accounts, payment or delivery. The host serves site files. Opening the portfolio visits another site. Drafts, text, photos and mock orders use tab sessionStorage and may return with restored tabs. Use sample data. Clear this tab before leaving a shared device. Legacy localStorage and IndexedDB data is not read and must be cleared separately.",
+        "解析、実際のログイン、決済、配送はありません。ファイルはホストから読み込み、作品集は外部サイトに移動します。下書き、文章、写真、模擬注文はタブの sessionStorage に保存され、タブの復元時に戻る場合があります。私的な素材は使わず、共有端末では消去してください。旧版の localStorage と IndexedDB は読み込まれません。別途消去してください。")}</p>
+      ${dataControls()}
+    </section></div>`;
+  }
 
   // 關於服務
   const content = {

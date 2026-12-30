@@ -1,4 +1,13 @@
 function showcaseCoverHTML(album, isBackCover = false) {
+  if (state.activeShowcase === "submitted") {
+    const style = ["white","orange","blue"].includes(album.coverStyle) ? album.coverStyle : "white";
+    const photo = coverURL(album.coverImage) || getPostcardById(album.postcardIds?.[0])?.image;
+    return `<div class="showcase-book-page showcase-closed-cover cover-book cover-${style}"
+      style="background: url('/images/covers/${style}-${isBackCover ? 'back' : 'front'}.webp') center/cover">
+      ${isBackCover ? "" : `<img class="cover-book__postcard" src="${escapeHTML(photo || "")}" alt="">
+        <div class="cover-book__copy">${escapeHTML(album.coverTitle || album.title)}</div>`}
+    </div>`;
+  }
   const image = isBackCover
     ? album.backCoverImage || album.backImage || album.coverImage || ""
     : album.coverImage || "";
@@ -214,6 +223,7 @@ function updateShowcaseModal() {
   }
 
   // ========================================
+  updateReader(modal, idx, backCoverIndex);
   // 重設展示區高度
   // ========================================
 
@@ -221,6 +231,8 @@ function updateShowcaseModal() {
 
   if (stage) {
     stage.style.height = "auto";
+    stage.querySelector(".reader-text")?.remove();
+    stage.insertAdjacentHTML("beforeend", readingCopy(cards[idx - 1], state.activeShowcase !== "submitted"));
   }
 }
 
@@ -241,6 +253,7 @@ document.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (event.target.id === "jumpPage") return;
   if (event.key === "ArrowRight") {
     event.preventDefault();
     turnShowcasePage(1);
@@ -259,6 +272,8 @@ document.addEventListener("keydown", (event) => {
 validateShowcaseAlbums();
 
 loadLocal();
-setLocale(state.language);
 setCurrency(state.currency);
-render();
+setLocale(state.language).then(() => {
+  state.language = getLocale();
+  readLocation();
+});

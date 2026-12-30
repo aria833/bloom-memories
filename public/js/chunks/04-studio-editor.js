@@ -9,7 +9,7 @@ const MEMORY_TEXT_LIMITS = {
 
 // 取得目前語系的回憶文字上限
 function getMemoryTextLimit() {
-  const lang = document.documentElement.lang || "zh-TW";
+  const lang = state.language;
 
   return MEMORY_TEXT_LIMITS[lang] || MEMORY_TEXT_LIMITS["zh-TW"];
 }
@@ -41,6 +41,7 @@ function renderEditor() {
   state.editorIndex = Math.min(state.editorIndex, selected.length - 1);
 
   const card = selected[state.editorIndex];
+  const memory = escapeHTML(getMemoryText(card));
   const layout = card.layout || state.currentLayout;
   const isOriginalLayout = layout === "original";
   const memoryTextLimit = getMemoryTextLimit();
@@ -108,6 +109,7 @@ function renderEditor() {
             </span>
           </div>
 
+          ${editorTools(card)}
           <div class="editor-layout mb-2">
 
             <!-- 左側：選擇版型 -->
@@ -156,7 +158,7 @@ function renderEditor() {
                       ${escapeHTML(card.date || "")}
                     </span>
 
-                    <div class="editor-note"></div>
+                    <div class="editor-note">${memory}</div>
                   </div>
 
                   ${decorationHTML(card)}
@@ -211,7 +213,7 @@ function renderEditor() {
                         maxlength="${memoryTextLimit}"
                         id="postcardText"
                         placeholder="寫下一小段回憶…"
-                      ></textarea>
+                      >${memory}</textarea>
 
                       <div class="small text-secondary mt-1 mb-1">
                         最多 ${memoryTextLimit} 字

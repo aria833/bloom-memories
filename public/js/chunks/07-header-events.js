@@ -40,19 +40,12 @@ document.addEventListener("click", (event) => {
     toast(t("currencyChanged"), t("settings"));
   }
 });
-document.addEventListener("change", (event) => {
+document.addEventListener("change", async (event) => {
   if (event.target.id === "languageSelect") {
-    state.language = event.target.value;
-    setLocale(state.language);
+    if (!await setLocale(event.target.value)) return;
+    state.language = getLocale();
     saveLocal();
     render();
     toast(t("languageChanged"), t("settings"));
-  }
-});
-document.addEventListener("submit", (event) => {
-  if (event.target.id === "contactForm") {
-    event.preventDefault();
-    toast("這是展示用表單，訊息沒有實際送出。", "已完成示意");
-    event.target.reset();
   }
 });

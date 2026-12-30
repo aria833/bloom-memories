@@ -11,6 +11,9 @@ export default {
   settings: "Settings",
   languageChanged: "Language changed.",
   currencyChanged: "Currency changed.",
+  "儲存中…": "Saving…",
+  "儲存失敗，請檢查瀏覽器儲存空間後重試。": "Save failed. Check browser storage and try again.",
+  "展示工作區": "Demo workspace",
   phrases: {
   ...phraseBatch1,
   ...phraseBatch2,
